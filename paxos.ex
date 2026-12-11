@@ -29,24 +29,54 @@ defmodule Paxos do
 
 	end
 
-	# pid: process id of a Paxos replica
-	# val: arbitrary value
-	# Set the input value of process pid to val.
-	# *If* process pid subsequently becomes the
-	# leader (see start_ballot/1 below), it will
-	# attempt to have the other processes decide on val if
-	# no other value has already been decided.
+
 	def propose(pid, val) do
-		IO.puts("Add your code here!")
+		send(pid, {:propose, val})
+		:ok
 	end
 
-	# pid: process id of a Paxos replica
-	# Should cause process pid to start a new
-	# ballot. Should only be invoked after propose/2 above.
-	# Might be helpful to think of this function
-	# as telling process pid it is the leader.
+
 	def start_ballot(pid) do
-		IO.puts("Add your code here!")
+		send(pid, :start_ballot)
+		:ok
+	end
+
+	defp loop(state) do
+	  recieve do
+		{:propose, value} ->
+			state =
+				if state.decided do
+				  state
+				else
+				  %{state | input: value}
+				end
+
+				loop(state)
+
+			:start_ballot ->
+				state =
+					if state.decided or is_nil(state.input) do
+					  state
+					else
+					  start_ballot(state)
+					end
+
+				loop(state)
+
+
+			{:prepare, ballot, proposer} ->
+				state =
+					if ballot > state.promised do
+					send(proposer, {:promise, ballot, state.accepted_ballot, state.accepted_value})
+						%{state | promised: ballot}
+					else
+						send(proposer, {:nack, state.promised})
+						state
+						end
+
+				loop(state)
+
+	  end
 	end
 
 end
