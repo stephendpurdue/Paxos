@@ -41,6 +41,7 @@ defmodule Paxos do
 		:ok
 	end
 
+	# Keeps all processes in a loop so it doesn't break before.
 	defp loop(state) do
 	  recieve do
 		{:propose, value} ->
@@ -63,7 +64,7 @@ defmodule Paxos do
 
 				loop(state)
 
-
+			# Another process asks for promise and not to accept from lower ballots.
 			{:prepare, ballot, proposer} ->
 				state =
 					if ballot > state.promised do
@@ -73,6 +74,19 @@ defmodule Paxos do
 						send(proposer, {:nack, state.promised})
 						state
 						end
+
+				loop(state)
+
+			# Another asks to accept a value.
+			{:accept_request, ballot, value, proposer} ->
+				state =
+					if ballot >= state.promised do
+					  send(proposer, {:accepted, ballot})
+					  %{state | accepted_ballot: ballot, accepted_value: value}
+					else
+					  send(proposer, {:nack, state.promised})
+					  state
+					end
 
 				loop(state)
 
