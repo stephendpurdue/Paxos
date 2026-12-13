@@ -90,6 +90,24 @@ defmodule Paxos do
 
 				loop(state)
 
+
+			# Check if consensus has been reached / value has been decided
+			{:decided, value} ->
+				state =
+					if state.decided do
+						state
+					else
+					  send(state.upper, {:decided, value})
+					  %{state | decided: true, accepted_value: value}
+					end
+
+				loop(state)
+
+			# Handles unexpected values
+			unexpected ->
+				IO.inspect(unexpected, label: "Paxos #{inspect(state.name)} unexpected value")
+				loop(state)
+
 	  end
 	end
 
