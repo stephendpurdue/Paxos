@@ -7,7 +7,7 @@ This project features an implementation of the Paxos consensus algorithm. It fea
 - Elixir and Erlang/OTP
 - Linux, WSL, or another environment that supports the provided shell scripts
 
-## Project files
+## Project Files
 
 - `paxos.ex` - paxos replica implementation
 - `beb.ex` - best-effort broadcast layer
@@ -41,6 +41,10 @@ The test suite checks termination, agreement, validity, failure handling, and co
 
 After implementing the Paxos module, start the seat reservation demo:
 
-```sh
+```
 ./run_example_local.sh
 ```
+
+## Design Choices:
+
+I chose a modular architecture that separates client, network, and Paxos logic so each participant can operate independently and communicate consistently. Centralized configuration and clear message interfaces make the system easier to test and trace, while timeout-based retries provide fault tolerance without relying on a single point of failure. I felt this was effective as it allowed for much smoother interaction between nodes, and ensured that the system was resilient.
