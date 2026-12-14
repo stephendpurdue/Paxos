@@ -81,7 +81,13 @@ defmodule TestHarness do
     end
 
     defp kill_os_procs(os_pids) do
-        for os_pid <- os_pids, do: :os.cmd('kill -9 ' ++ os_pid ++ ' 2>/dev/null')
+        for os_pid <- os_pids do
+            if match?({:win32, _}, :os.type()) do
+                :os.cmd(~c"taskkill /PID " ++ os_pid ++ ~c" /T /F")
+            else
+                :os.cmd(~c"kill -9 " ++ os_pid ++ ~c" 2>/dev/null")
+            end
+        end
     end
 
     # ideally should take an instance of a protocol for tested module

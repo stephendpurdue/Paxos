@@ -1,6 +1,6 @@
 # Paxos
 
-An Elixir implementation of the Paxos consensus protocol, developed for a distributed systems class. The project also includes a replicated seat reservation example.
+This project features an implementation of the Paxos consensus algorithm. It features checks for agreement, validity, failure handling, leader failures, and concurrent ballots.
 
 ## Requirements
 
@@ -9,36 +9,38 @@ An Elixir implementation of the Paxos consensus protocol, developed for a distri
 
 ## Project files
 
-- `paxos.ex` - Paxos replica implementation
+- `paxos.ex` - paxos replica implementation
 - `beb.ex` - best-effort broadcast layer
-- `paxos_test.ex` - Paxos test cases
-- `test_harness.ex` - test coordination and process setup
+- `test/` - test scripts
 - `seat_reserve.ex` - replicated seat reservation service
-- `test_script_local.exs` / `test_script.exs` - local and distributed test drivers
+- `test/test_script_local.exs` / `test/test_script.exs` - local and distributed tests
 - `example_script_local.exs` - seat reservation demo
 
-## Running the tests
+## Running the tests & example
 
-Clean up any existing Erlang nodes and run the local test suite:
+Run either test driver from the repository root:
+
+```
+elixir --sname coord test/test_script_local.exs
+elixir --sname coord test/test_script.exs
+```
+
+On Linux/WSL, helper scripts are also available:
 
 ```sh
-./run_test_local.sh
+./test/run_test_local.sh
 ```
 
 For distributed testing:
 
 ```sh
-./run_test.sh
+./test/run_test.sh
 ```
 
 The test suite checks termination, agreement, validity, failure handling, and concurrent ballots.
-
-## Running the example
 
 After implementing the Paxos module, start the seat reservation demo:
 
 ```sh
 ./run_example_local.sh
 ```
-
-The demo starts three replicated seat reservation services. Use `SeatReserve.reserve/4` and `SeatReserve.get_status/3` to interact with them.

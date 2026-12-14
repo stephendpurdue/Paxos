@@ -1,11 +1,11 @@
-:os.cmd('/bin/rm -f *.beam')
+root = Path.expand("..", __DIR__)
+for beam <- Path.wildcard(Path.join(root, "*.beam")), do: File.rm!(beam)
 
 # Replace with your own implementation source files
-IEx.Helpers.c "beb.ex"
-IEx.Helpers.c "paxos.ex"
+IEx.Helpers.c Path.join(root, "paxos.ex"), root
 
-IEx.Helpers.c "test_harness.ex"
-IEx.Helpers.c "paxos_test.ex"
+IEx.Helpers.c Path.join(__DIR__, "test_harness.ex"), root
+IEx.Helpers.c Path.join(__DIR__, "paxos_test.ex"), root
 
 # ##########
 
