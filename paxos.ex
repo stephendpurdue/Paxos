@@ -9,8 +9,11 @@ defmodule Paxos do
   def start(name, participants, upper) do
     peers = Enum.uniq([name | participants])
     n = length(peers)
+
+    # Majority calculation
     majority = div(n, 2) + 1
 
+    # States
     state = %{
       name: name,
       peers: peers,
@@ -24,6 +27,7 @@ defmodule Paxos do
       ballot_seq: 0
     }
 
+    # Spawn and register pid process
     pid = spawn(fn -> loop(state) end)
     Process.register(pid, name)
 
@@ -86,7 +90,7 @@ Replicas
 
         loop(state)
 
-      # Another process asks us to accept a value.
+      # Another process asks to accept a value.
       {:accept_request, ballot, value, proposer} ->
         state =
           if ballot >= state.promised do
@@ -214,7 +218,7 @@ Replicas
     System.monotonic_time(:millisecond) + @collect_timeout
   end
 
-  # Collect replies until we have a majority, a timeout occurs, or all peers have replied
+  # Collect replies until there is a majority, a timeout occurs, or all peers have replied
   defp collect(state, ballot, kind, count, deadline, replies \\ []) do
     remaining = deadline - System.monotonic_time(:millisecond)
 
@@ -249,7 +253,7 @@ Replicas
             end
 
           {:nack, _higher_promised} ->
-            # Another leader has a higher ballot; abandon this attempt.
+            # If another leader has a higher ballot, then abandon the attempt.
             {replies, state}
 
           {:prepare, prepare_ballot, proposer} ->
